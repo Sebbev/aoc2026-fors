@@ -1,0 +1,35 @@
+# aoc2026-fors: run it with `fors run`.
+
+use std.env.arguments
+use std.io.console.eprint
+
+use day1
+
+[
+  1: day1.run,
+] -> days
+
+arguments() >> match {
+  [arg] {
+    arg >> parse_int >> match {
+      Ok(day) {
+        run_day(day)
+      }
+      Err(_) { invalid() }
+    }
+  }
+  _ { invalid() }
+}
+
+fn run_day(day: int) {
+  days >> get(day) >> match {
+    none { "Day {day} not found" >> eprint }
+    f { f() }
+  }
+}
+
+fn invalid() {
+  "Invalid day\n" >> eprint
+  "Usage: fors run -- <day:int>" >> eprint
+  exit(1)
+}
