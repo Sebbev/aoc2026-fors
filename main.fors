@@ -2,6 +2,8 @@
 
 use std.env.arguments
 use std.io.console.eprint
+use std.time.durations
+use std.time.timestamps
 
 use day1
 use day2
@@ -28,7 +30,12 @@ arguments() >> match {
 fn run_day(day: int) {
   days >> get(day) >> match {
     none { "Day {day} not found" >> eprint }
-    f { f() }
+    run {
+      timestamps.now() -> start
+      run()
+      timestamps.since(start) >> durations.to_milliseconds -> ms
+      "\nDay {day} took {ms} ms" >> print
+    }
   }
 }
 
