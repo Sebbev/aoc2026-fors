@@ -52,7 +52,7 @@ fn part2(lines: [string]): int {
     trees >> for (bx, by) {
       bx - ax -> dx
       by - ay -> dy
-      if dx != 0 || dy != 0 {
+      if dx > 0 && dy >= 0 {
         if trees >> has((bx - dy, by + dx)) {
           if trees >> has((ax - dy, ay + dx)) {
             count + 1 => count
@@ -62,7 +62,7 @@ fn part2(lines: [string]): int {
     }
   }
 
-  count / 4
+  count
 }
 
 fn trees_of(lines: [string]): Set[(int, int)] {
