@@ -1,0 +1,61 @@
+use std.lists
+use std.strings
+use utils
+
+pub fn run() {
+  4
+    >> utils.read_input_lines
+    -> lines
+
+  lines
+    >> part1
+    >> utils.report(1, none)
+
+  lines
+    >> part2
+    >> utils.report(2, none)
+}
+
+fn part1(codes: [string]): int {
+  codes
+    >> lists.map(shortest)
+    >> lists.sum
+}
+
+fn part2(codes: [string]): int {
+  codes
+    >> strings.join("")
+    >> shortest
+}
+
+fn shortest(code: string): int {
+  code
+    >> strings.chars
+    -> parts
+
+  1 -> mut size
+  while !fits(parts, size) {
+    size + 1 => size
+  }
+
+  size
+}
+
+fn fits(letters: [string], size: int): bool {
+  [:] -> mut seen
+
+  letters
+    >> lists.enumerate
+    >> for (i, c) {
+      if c != "?" {
+        i % size -> group
+        if seen >> get(group) -> earlier {
+          if earlier != c { return false }
+        } else {
+          seen >> set(group, c) => seen
+        }
+      }
+    }
+
+  true
+}
