@@ -1,5 +1,6 @@
 use std.lists
 use std.maps
+
 use utils
 
 pub fn run() {
@@ -16,11 +17,11 @@ pub fn run() {
     >> utils.report(2, none)
 }
 
-pub fn part1(lines: [string]): int {
+fn part1(lines: [string]): int {
   lines >> solve(true)
 }
 
-pub fn part2(lines: [string]): int {
+fn part2(lines: [string]): int {
   lines >> solve(false)
 }
 
@@ -32,8 +33,8 @@ fn solve(lines: [string], most_common: bool): int {
     >> lists.map(int)
     >> lists.frequencies
     >> maps.entries
-    >> lists.sort_by(fn(entry) { entry.1 * order })
+    >> lists.sort_by(fn((_, count)) { count * order })
     >> lists.take(3)
-    >> lists.map(fn(entry) { entry.0 })
+    >> lists.map(fn((id, _)) { id })
     >> lists.product
 }

@@ -1,0 +1,66 @@
+use std.lists
+use std.math
+use std.strings
+
+use utils
+
+pub fn run() {
+  2
+    >> utils.read_input_lines
+    >> lists.first >> expect("input is empty")
+    -> line
+
+  line
+    >> part1
+    >> utils.report(1, none)
+
+  line
+    >> part2
+    >> utils.report(2, none)
+}
+
+"roygbv" -> waypoints
+
+fn part1(program: string): int {
+  program
+    >> strings.chars
+    >> lists.fold((0, 0), fn((here, total), c) {
+      waypoints
+        >> strings.index_of(c)
+        >> expect("invalid waypoint: found '{c}'")
+        >> then next {
+          ((next - here - 1) >> math.mod(6)) + 1
+            -> dist
+
+          (next, total + dist)
+        }
+    })
+    >> then (_, total) { total }
+}
+
+fn part2(program: string): int {
+  program
+    >> strings.chars
+    -> program_waypoints
+    >> lists.map(fn(c) {
+      waypoints
+        >> strings.index_of(c)
+        >> expect("invalid waypoint: found '{c}'")
+    })
+    >> lists.frequencies
+    -> freq_map
+
+  program_waypoints
+    >> lists.fold((0, 0, freq_map), fn((here, total, counts), _) {
+      0..6 >> for k {
+        (here - k) >> math.mod(6) -> color
+        if counts >> get_or(color, 0) > 0 { break k }
+      }
+        >> get(0) >> expect("no waypoints left")
+        -> offset
+
+      (here - offset) >> math.mod(6) -> color
+      (color, total + (6 - offset), counts >> set(color, (counts >> get_or(color, 0)) - 1))
+    })
+    >> then (_, total, _) { total }
+}

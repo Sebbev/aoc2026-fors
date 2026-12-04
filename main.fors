@@ -4,9 +4,11 @@ use std.env.arguments
 use std.io.console.eprint
 
 use day1
+use day2
 
 [
   1: day1.run,
+  2: day2.run
 ] -> days
 
 arguments() >> match {
