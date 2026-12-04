@@ -1,0 +1,81 @@
+use std.lists
+use std.math
+use std.sets
+use std.strings
+use utils
+
+pub fn run() {
+  3
+    >> utils.read_input_lines
+    -> lines
+
+  lines
+    >> part1
+    >> utils.report(1, none)
+
+  lines
+    >> part2
+    >> utils.report(2, none)
+}
+
+fn part1(lines: [string]): int {
+  lines
+    >> trees_of
+    -> trees
+
+  lines >> length -> rows
+  lines >> get(0) ?? "" >> length -> columns
+
+  0 -> mut count
+  trees >> for (x, y) {
+    1..math.min(columns - x, rows - y) >> for s {
+      if trees >> has((x + s, y)) {
+        if trees >> has((x, y + s)) {
+          if trees >> has((x + s, y + s)) {
+            count + 1 => count
+          }
+        }
+      }
+    }
+  }
+
+  count
+}
+
+fn part2(lines: [string]): int {
+  lines
+    >> trees_of
+    -> trees
+
+  0 -> mut count
+  trees >> for (ax, ay) {
+    trees >> for (bx, by) {
+      bx - ax -> dx
+      by - ay -> dy
+      if dx != 0 || dy != 0 {
+        if trees >> has((bx - dy, by + dx)) {
+          if trees >> has((ax - dy, ay + dx)) {
+            count + 1 => count
+          }
+        }
+      }
+    }
+  }
+
+  count / 4
+}
+
+fn trees_of(lines: [string]): Set[(int, int)] {
+  lines
+    >> lists.enumerate
+    >> for (y, line) {
+      line
+        >> strings.chars
+        >> lists.enumerate
+        >> for (x, c) {
+          if c == "#" { (x, y) }
+        }
+    }
+    >> lists.flatten
+    >> sets.from_list
+}
