@@ -1,0 +1,15 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "fors",
+      "command": "build",
+      "problemMatcher": ["$fors"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "label": "fors: build project"
+    }
+  ]
+}
