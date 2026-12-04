@@ -42,20 +42,18 @@ fn shortest(code: string): int {
 }
 
 fn fits(letters: [string], size: int): bool {
-  [:] -> mut seen
-
-  letters
-    >> lists.enumerate
-    >> for (i, c) {
-      if c != "?" {
-        i % size -> group
-        if seen >> get(group) -> earlier {
-          if earlier != c { return false }
-        } else {
-          seen >> set(group, c) => seen
-        }
+  lists.repeat("?", size) -> mut seen
+  0..(letters >> length) >> for i {
+    letters >> get(i) ?? "?" -> c
+    if c != "?" {
+      seen >> get(i % size) ?? "?" -> earlier
+      if earlier == "?" {
+        seen >> set(i % size, c) => seen
+      } else earlier != c {
+        return false
       }
     }
+  }
 
   true
 }
