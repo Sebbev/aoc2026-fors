@@ -1,5 +1,39 @@
+use std.lists
+use std.maps
 use utils
 
 pub fn run() {
-  utils.report(0, 1, none)
+  1
+    >> utils.read_input_lines
+    -> lines
+
+  lines
+    >> part1
+    >> utils.report(1, none)
+
+  lines
+    >> part2
+    >> utils.report(2, none)
+}
+
+pub fn part1(lines: [string]): int {
+  lines >> solve(true)
+}
+
+pub fn part2(lines: [string]): int {
+  lines >> solve(false)
+}
+
+fn solve(lines: [string], most_common: bool): int {
+  if most_common { -1 } else { 1 }
+    -> order
+
+  lines
+    >> lists.map(int)
+    >> lists.frequencies
+    >> maps.entries
+    >> lists.sort_by(fn(entry) { entry.1 * order })
+    >> lists.take(3)
+    >> lists.map(fn(entry) { entry.0 })
+    >> lists.product
 }
