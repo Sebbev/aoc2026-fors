@@ -1,0 +1,121 @@
+use std.lists
+use std.sets
+use std.strings
+use utils
+
+pub fn run() {
+  5
+    >> utils.read_input_lines
+    >> lists.first
+    >> expect("input is empty")
+    -> line
+
+  line
+    >> part1
+    >> utils.report(1, none)
+
+  line
+    >> part2
+    >> utils.report(2, none)
+}
+
+enum Button {
+  Append(text: string),
+  Multiply(by: int),
+  Divide(by: int),
+  Replace(from: string, to: string),
+  Oct,
+  Backspace,
+}
+
+fn part1(line: string): int {
+  line
+    >> strings.words
+    >> lists.map(parse_button)
+    -> buttons
+
+  Set([0]) -> mut reached
+
+  1..=3 >> for _ {
+    reached >> for value {
+      buttons >> for button {
+        reached >> push(value >> press(button)) => reached
+      }
+    }
+  }
+
+  reached >> sets.to_list >> lists.sum
+}
+
+fn part2(line: string): int {
+  line
+    >> strings.words
+    >> lists.map(parse_button)
+    -> buttons
+
+  Set([0]) -> mut reached
+  0 -> mut before
+
+  while reached >> length != before {
+    reached >> length => before
+    reached >> for value {
+      buttons >> for button {
+        value >> press(button) -> next
+        if next <= 9999 {
+          reached >> push(next) => reached
+        }
+      }
+    }
+  }
+
+  reached >> sets.to_list >> lists.sum
+}
+
+fn parse_button(word: string): Button {
+  word >> slice(1..(word >> length) - 1) -> token
+
+  if token == "oct" { Oct }
+  else token == "bksp" { Backspace }
+  else token >> strings.starts_with("*") { Multiply(by: token >> slice(1..) >> int) }
+  else token >> strings.starts_with("/") { Divide(by: token >> slice(1..) >> int) }
+  else token >> strings.split_once("->") -> parts { Replace(from: parts.0, to: parts.1) }
+  else { Append(text: token) }
+}
+
+fn press(value: int, button: Button): int {
+  button >> match {
+    Append(text) {
+      if value == 0 { text >> int }
+      else { "{value}{text}" >> int }
+    }
+    Multiply(by) {
+      value * by
+    }
+    Divide(by) {
+      value / by
+    }
+    Replace(from, to) {
+      "{value}" >> strings.replace(from, to) >> int
+    }
+    Oct {
+      value >> oct
+    }
+    Backspace {
+      value / 10
+    }
+  }
+}
+
+fn oct(value: int): int {
+  value -> mut rest
+  0 -> mut result
+  1 -> mut place
+
+  while rest > 0 {
+    result + (rest % 8) * place => result
+    place * 10 => place
+    rest / 8 => rest
+  }
+
+  result
+}
