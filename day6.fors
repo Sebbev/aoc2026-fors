@@ -1,0 +1,140 @@
+use std.lists
+use std.maps
+use std.sets
+use std.strings
+use utils
+
+pub fn run() {
+  6
+    >> utils.read_input_lines
+    -> lines
+
+  lines
+    >> part1
+    >> utils.report(1, none)
+
+  lines
+    >> part2
+    >> utils.report(2, none)
+}
+
+fn part1(lines: [string]): int {
+  lines >> wires -> neighbors
+
+  neighbors >> maps.keys >> sets.from_list -> mut alive
+  while alive >> length > 1 {
+    alive -> now
+    now
+      >> sets.to_list
+      >> lists.filter(fn(light) {
+        (neighbors >> get(light) ?? Set([]) >> sets.intersection(now) >> length) < 4
+      })
+      >> sets.from_list
+      -> ring
+
+    if ring >> length == 0 { break }
+    now >> sets.difference(ring) => alive
+  }
+
+  alive >> sets.to_list >> lists.first >> expect("no light is left")
+}
+
+fn part2(lines: [string]): string {
+  lines >> wires >> placed([(47, 30), (29, 59), (56, 35)]) >> get(2026) >> expect("no light 2026") -> (x, y)
+  "{x},{y}"
+}
+
+fn placed(neighbors: [int: Set[int]], targets: [(int, int)]): [int: (int, int)] {
+  neighbors >> layout -> grid
+  grid >> get(1) >> expect("no light 1") -> g1
+  grid >> get(2) >> expect("no light 2") -> g2
+  grid >> get(3) >> expect("no light 3") -> g3
+  targets >> get(0) >> expect("no target for 1") -> t1
+  targets >> get(1) >> expect("no target for 2") -> t2
+  targets >> get(2) >> expect("no target for 3") -> t3
+
+  [false, true] >> for flip {
+    fn side(p: (int, int)): (int, int) { if flip { conj(p) } else { p } }
+    divide(minus(t3, t1), minus(side(g3), side(g1))) -> turn
+    if turn -> a {
+      if times(a, minus(side(g2), side(g1))) == minus(t2, t1) {
+        break grid >> maps.entries >> for (light, g) {
+          (light, plus(times(a, minus(side(g), side(g1))), t1))
+        } >> maps.from_entries
+      }
+    }
+  } >> lists.first >> expect("no turn puts 1, 2 and 3 on their targets")
+}
+
+fn layout(neighbors: [int: Set[int]]): [int: (int, int)] {
+  neighbors >> maps.entries
+    >> lists.filter(fn((_, linked)) { linked >> length == 2 })
+    >> lists.map(fn((light, _)) { light })
+    >> lists.sort
+    -> corners
+  corners >> lists.first >> expect("no corner") -> first
+  neighbors >> distances(first) -> from_first
+
+  (from_first >> maps.values >> lists.max >> expect("no lights")) / 2 -> side
+  corners >> lists.find(fn(c) { (from_first >> get(c) ?? -1) == side }) >> expect("no corner beside the first") -> second
+  neighbors >> distances(second) -> from_second
+
+  from_first >> maps.entries >> for (light, d1) {
+    from_second >> get(light) ?? 0 -> d2
+    (light, ((d1 - d2 + side) / 2, (d1 + d2 - side) / 2))
+  } >> maps.from_entries
+}
+
+fn distances(neighbors: [int: Set[int]], start: int): [int: int] {
+  [start: 0] -> mut found
+  [start] -> mut frontier
+  0 -> mut steps
+  while frontier >> length > 0 {
+    steps + 1 => steps
+    [] -> mut next: [int]
+    frontier >> for light {
+      neighbors >> get(light) ?? Set([]) >> for other {
+        if found >> has(other) { continue }
+        found >> set(other, steps) => found
+        next >> push(other) => next
+      }
+    }
+    next => frontier
+  }
+
+  found
+}
+
+fn plus(a: (int, int), b: (int, int)): (int, int) { (a.0 + b.0, a.1 + b.1) }
+
+fn minus(a: (int, int), b: (int, int)): (int, int) { (a.0 - b.0, a.1 - b.1) }
+
+fn times(a: (int, int), b: (int, int)): (int, int) { (a.0 * b.0 - a.1 * b.1, a.0 * b.1 + a.1 * b.0) }
+
+fn conj(a: (int, int)): (int, int) { (a.0, -a.1) }
+
+fn divide(a: (int, int), b: (int, int)): (int, int)? {
+  times(a, conj(b)) -> (x, y)
+  b.0 * b.0 + b.1 * b.1 -> size
+  if size == 0 || x % size != 0 || y % size != 0 { return none }
+  (x / size, y / size)
+}
+
+fn wires(lines: [string]): [int: Set[int]] {
+  [:] -> mut neighbors: [int: Set[int]]
+  lines >> for line {
+    line >> strings.split_once("-") >> expect("no '-' in {line}") -> (left, right)
+    left >> strings.trim >> int -> light
+    right >> strings.split(",") >> for text {
+      if text >> strings.trim == "" { continue }
+      text >> strings.trim >> int -> other
+      neighbors >> connect(light, other) >> connect(other, light) => neighbors
+    }
+  }
+
+  neighbors
+}
+
+fn connect(neighbors: [int: Set[int]], from: int, to: int): [int: Set[int]] {
+  neighbors >> maps.update(from, Set([]), fn(linked) { linked >> push(to) })
+}

@@ -2,7 +2,7 @@ use std.io.{console, files}
 use std.project
 
 # Report the result to stdout for `part` with the `actual` and `expected` values
-pub fn report(actual: int, part: int, expected: int?): none {
+pub fn report[T](actual: T, part: int, expected: T?): none {
   "\n######## Part {part} ########\n" >> print
   "Expected: {expected}" >> print
   "Actual:   {actual}" >> print
